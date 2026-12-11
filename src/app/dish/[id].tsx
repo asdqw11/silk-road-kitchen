@@ -5,8 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DishArtwork } from '@/components/dish-artwork';
 import { Brand } from '@/constants/brand';
 import { formatPrice, menuItems } from '@/data/menu';
+import { useBookingStore } from '@/state/booking-store';
 
 export default function DishDetailsScreen() {
+  const { startBooking } = useBookingStore();
   const { id } = useLocalSearchParams<{ id: string }>();
   const item = menuItems.find((menuItem) => menuItem.id === id);
 
@@ -65,8 +67,14 @@ export default function DishDetailsScreen() {
           ))}
         </View>
 
-        <Pressable accessibilityRole="button" disabled style={styles.disabledButton}>
-          <Text style={styles.disabledButtonText}>Add to pre-order · Coming in Phase 2</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            startBooking(item);
+            router.push('/booking');
+          }}
+          style={({ pressed }) => [styles.disabledButton, pressed && styles.pressed]}>
+          <Text style={styles.disabledButtonText}>Start booking with this dish</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -92,7 +100,8 @@ const styles = StyleSheet.create({
   ingredientList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   ingredientChip: { backgroundColor: Brand.greenSoft, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 8 },
   ingredientText: { color: Brand.green, fontSize: 11, fontWeight: '700' },
-  disabledButton: { alignItems: 'center', backgroundColor: '#E7E2D9', borderRadius: 15, padding: 16, marginTop: 28 },
-  disabledButtonText: { color: Brand.muted, fontSize: 13, fontWeight: '700' },
+  disabledButton: { alignItems: 'center', backgroundColor: Brand.green, borderRadius: 15, padding: 16, marginTop: 28 },
+  disabledButtonText: { color: Brand.white, fontSize: 13, fontWeight: '700' },
+  pressed: { opacity: 0.78 },
   notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
 });

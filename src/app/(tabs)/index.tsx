@@ -3,8 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Brand } from '@/constants/brand';
+import { useBookingStore } from '@/state/booking-store';
 
 export default function HomeScreen() {
+  const { startBooking } = useBookingStore();
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -50,7 +53,10 @@ export default function HomeScreen() {
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push('/booking-coming-soon')}
+          onPress={() => {
+            startBooking();
+            router.push('/booking');
+          }}
           style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}>
           <Text style={styles.secondaryButtonText}>Book a table</Text>
         </Pressable>

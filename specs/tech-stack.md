@@ -4,30 +4,38 @@
 |---|---|---|
 | Language | TypeScript | Types make the app's menu and booking data easier to follow and check. |
 | Framework | React Native with Expo | One app codebase for Android and iOS. |
-| Navigation | Expo Router, using file-based routes and tabs | Uses the Expo project navigation approach. |
-| Data | Local TypeScript mock data | The first version has no server; menu and restaurant information are bundled with the app. |
-| Booking storage | In-memory React state | Keeps bookings available while the app remains open without adding a storage library. Bookings are not retained after the app is closed. |
+| Navigation | Expo Router, using file-based routes, a stack, and bottom tabs | Keeps the main tabs and booking/detail screens in a clear route structure. |
+| Data | Local TypeScript mock data | The MVP has no server; menu and time-slot data are bundled with the app. |
+| Booking storage | In-memory React state | Bookings remain available while the app stays open; closing the app clears them. |
 | Styling | React Native `StyleSheet` | Built-in styling; use clear contrast, readable text, and touch-friendly controls. |
-| Currency | Integer UZS amounts | Store prices as whole so'm amounts and format totals consistently as UZS. |
+| Currency | Integer UZS amounts | Store prices and totals as whole so'm amounts and format them consistently as UZS. |
 
 ## Data model
 
-The UML class and sequence diagrams referenced by the project instructions are
-not present yet; `docs/uml/` contains only a placeholder. Until diagrams are
-added, use these simple TypeScript data shapes:
+The UML class and sequence diagrams are available in `docs/uml/` and inform
+these app models. The app uses local TypeScript data and state; it does not
+create backend service classes.
 
 - **MenuCategory**: `id`, `name`.
-- **MenuItem**: `id`, `categoryId`, `name`, `description`, `photo`, `priceUzs`.
-- **Booking**: `id`, `date`, `time`, `guestCount`, `items`, `totalUzs`,
-  `createdAt`.
-- **BookingItem**: `menuItemId`, `name`, `unitPriceUzs`, `quantity`,
-  `lineTotalUzs`.
+- **MenuItem**: `id`, `categoryId`, `name`, `description`, local `photo`,
+  `priceUzs`, `servingGrams`, `ingredients`, `prepTimeMinutes`.
+- **Booking**: `id`, `reference`, `guestName`, `guestPhone`, `date`, `time`,
+  `guestCount`, `items`, `totalUzs`, `createdAt`, `status`.
+- **OrderItem**: `menuItemId`, snapshot `name` and `unitPriceUzs`, `quantity`,
+  and `lineTotalUzs`.
+- **PreOrder**: `items` and `totalUzs`; an empty pre-order is valid.
+- **LocalTimeSlot**: a local `time` option. A confirmed booking occupies one
+  date/time pair in the current session; a cancelled booking releases it.
+- UML also describes **Customer** (`name`, `phone`) and **Table** (`number`,
+  `seats`, availability). The app stores the guest fields on `Booking` and
+  represents availability with local time slots; it does not assign a physical
+  table number.
 
-`Booking.items` is a list of `BookingItem`. Calculate each line total as
+`Booking.items` is a list of `OrderItem`. Calculate each line total as
 `unitPriceUzs * quantity` and `Booking.totalUzs` as the sum of line totals.
-Copy the selected dish name and price into the booking item so the confirmation
-and booking list can show what was ordered. A booking represents a requested
-reservation; it does not mean table availability has been checked.
+Copy the selected dish name and price into each order item so a booking remains
+readable for the rest of the app session. The local schedule does not check or
+guarantee real restaurant availability.
 
 ## Running the app
 
@@ -37,16 +45,17 @@ reservation; it does not mean table availability has been checked.
 
 ## What we are not using
 
-- No backend, database, authentication, or remote menu API in the first version.
-- No persistent device storage until a storage choice is approved and added to
-  this stack.
+- No backend, database, authentication, or remote menu/availability API.
+- No persistent device storage or synchronization between devices.
 - No online payment provider.
 - No additional libraries beyond those already in the project and approved by
   this specification.
 
 ## Design references
 
-`docs/README.md` describes intended wireframes and UML images, but the
-`docs/wireframes/` and `docs/uml/` folders currently contain only `.gitkeep`
-placeholders. When those designs are added, update this specification and the
-roadmap to match them before implementing affected features.
+- `docs/wireframes/` contains the Home, Menu, dish details, booking, pre-order,
+  confirmation, and Bookings flow. Follow the main user path from the Home
+  action through confirmation and the Bookings tab.
+- `docs/uml/` contains the class diagram and booking sequence diagram. The
+  sequence diagram's availability lookup is represented by local time-slot
+  data and in-memory bookings, with no backend or kitchen notification.

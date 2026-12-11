@@ -37,6 +37,9 @@ export type PreOrder = {
 
 export type Booking = {
   id: string;
+  reference: string;
+  guestName: string;
+  guestPhone: string;
   date: string;
   time: string;
   guestCount: number;
